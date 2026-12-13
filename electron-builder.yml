@@ -1,0 +1,31 @@
+appId: com.dayperch.planner
+productName: Dayleaf
+artifactName: "${productName}-${version}-${os}-${arch}.${ext}"
+icon: build/icon.png
+publish: null
+files:
+  - "src/core/**/*"
+  - "src/desktop/**/*"
+  - "src/renderer/**/*"
+  - "!src/**/*.test.*"
+
+mac:
+  category: public.app-category.productivity
+  identity: "-"
+  hardenedRuntime: false
+  notarize: false
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: zip
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  shortcutName: 日栖 Dayleaf

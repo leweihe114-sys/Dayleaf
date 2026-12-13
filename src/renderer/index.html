@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="snow">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+    <title>日栖 · Dayleaf</title>
+    <link rel="stylesheet" href="planner.css">
+    <script src="dates.js" defer></script>
+    <script src="planner.js" defer></script>
+    <script src="editor.js" defer></script>
+    <script src="calendar.js" defer></script>
+  </head>
+  <body>
+    <main class="panel">
+      <img id="decoration" alt="" hidden draggable="false">
+      <header class="titlebar">
+        <button class="icon-button" type="button" id="pin" data-icon="pin" aria-pressed="false" title="清单置顶" aria-label="清单置顶"></button>
+        <h1 class="wordmark">Dayleaf</h1>
+        <div class="window-controls">
+          <button class="icon-button" id="window-menu-button" type="button" aria-label="更多选项" title="更多选项" data-icon="more" aria-haspopup="menu" aria-expanded="false"></button>
+          <button class="icon-button" id="hide-button" type="button" aria-label="收起清单" title="收起清单" data-icon="shrink"></button>
+        </div>
+      </header>
+
+      <section class="date-section">
+        <button class="date-heading" id="date-heading" type="button" aria-haspopup="dialog">
+          <strong id="day-number"></strong>
+          <span id="year-month"></span>
+          <span id="weekday"></span>
+        </button>
+        <nav class="date-controls" aria-label="日期导航">
+          <button class="today-button" id="today-button" type="button">今天</button>
+          <div class="date-stepper">
+            <button class="icon-button" id="previous-day" type="button" aria-label="前一天" title="前一天">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14.5 6.5L9 12l5.5 5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button class="icon-button" id="calendar-button" type="button" aria-haspopup="dialog" aria-label="选择日期" title="选择日期">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3.5" y="5" width="17" height="15.5" rx="3" stroke="currentColor" stroke-width="1.65" />
+                <path d="M3.5 9.8h17M8 3.2v3.2M16 3.2v3.2" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button class="icon-button" id="next-day" type="button" aria-label="后一天" title="后一天">
+              <svg class="svg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M9.5 6.5L15 12l-5.5 5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </nav>
+      </section>
+
+      <div class="tabs-wrap">
+        <div class="tabs" role="tablist" aria-label="任务状态">
+          <button class="tab" id="tab-pending" type="button" role="tab" data-tab="pending" aria-controls="task-view" aria-selected="true">
+            <span>待办</span><span class="tab-count" id="count-pending"></span>
+          </button>
+          <button class="tab" id="tab-paused" type="button" role="tab" data-tab="paused" aria-controls="task-view" aria-selected="false" tabindex="-1">
+            <span>暂缓</span><span class="tab-count" id="count-paused"></span>
+          </button>
+          <button class="tab" id="tab-completed" type="button" role="tab" data-tab="completed" aria-controls="task-view" aria-selected="false" tabindex="-1">
+            <span>已完成</span><span class="tab-count" id="count-completed"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedback" hidden>
+        <span id="feedback-text" role="alert"></span>
+        <button class="text-button" id="retry-button" type="button" hidden>重试</button>
+        <button class="icon-button" id="dismiss-feedback" type="button" aria-label="关闭提示">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <section class="task-view" id="task-view" role="tabpanel" aria-labelledby="tab-pending" tabindex="0"></section>
+      <p id="announcement" class="visually-hidden" role="status" aria-live="polite"></p>
+
+      <footer class="footer-bar">
+        <form id="quick-add-form" autocomplete="off" novalidate>
+          <div id="task-options" hidden>
+            <div class="tools">
+              <button id="quick-parent" class="chip" type="button" aria-haspopup="dialog" title="选择分组或上级任务">
+                <span id="parent-label">未分组</span><i data-icon="chevron-down"></i>
+              </button>
+              <button id="duration-button" type="button" class="chip" title="开始日期和持续天数" aria-haspopup="dialog">持续 1 天</button>
+              <button id="deadline-button" type="button" class="chip" title="截止日期、时间和提醒" aria-haspopup="dialog">
+                <i data-icon="clock"></i><span id="due-label">截止时间</span>
+              </button>
+              <button type="button" id="cancel-task" class="icon-button" aria-label="取消编辑" title="取消编辑" data-icon="close"></button>
+            </div>
+            <div id="schedule-summary" hidden></div>
+          </div>
+          <div class="write">
+            <button class="icon-button" id="add-task" type="button" data-icon="plus" aria-label="新增任务" title="新增任务"></button>
+            <input id="quick-title" type="text" placeholder="添加任务" aria-label="任务名称" spellcheck="false">
+            <button class="icon-button" id="add-group" type="button" data-icon="folder" aria-label="新建分组" title="新建分组" aria-haspopup="dialog"></button>
+            <button class="icon-button" id="quick-submit" type="submit" data-icon="enter" aria-label="保存任务" title="保存任务（回车）"></button>
+          </div>
+        </form>
+      </footer>
+    </main>
+
+    <div class="confetti-layer" id="confetti-layer" aria-hidden="true"></div>
+    <div class="action-menu" id="action-menu" role="menu" hidden></div>
+
+    <dialog id="parent-picker" aria-labelledby="pick-title">
+      <div class="dialog-content">
+        <header class="dialog-header"><h2 id="pick-title">选择分组或上级任务</h2><button type="button" id="pick-close" class="icon-button" aria-label="关闭" title="关闭" data-icon="close"></button></header>
+        <button id="new-group" class="pick-new" type="button" data-icon="plus">新建分组</button>
+        <div id="parent-list"></div>
+      </div>
+    </dialog>
+
+    <dialog id="group-dialog" aria-labelledby="group-heading">
+      <form class="dialog-content" id="group-form" autocomplete="off">
+        <header class="dialog-header"><h2 id="group-heading">新建分组</h2><button type="button" id="group-close" class="icon-button" aria-label="关闭" title="关闭" data-icon="close"></button></header>
+        <input id="group-title" type="text" aria-label="分组名称" placeholder="分组名称，如「学校通知」" autofocus required>
+        <button class="field-row" type="button" id="group-parent" aria-haspopup="dialog">所属上级 <span></span></button>
+        <div class="form-error" id="group-error" role="alert" hidden></div>
+        <footer class="dialog-actions">
+          <button type="button" class="button" id="group-cancel">取消</button>
+          <button type="submit" class="button primary" id="group-save">创建</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="schedule-dialog" aria-labelledby="schedule-title">
+      <form class="dialog-content" id="schedule-form">
+        <header class="dialog-header"><h2 id="schedule-title">任务排期</h2><button type="button" id="schedule-close" class="icon-button" aria-label="关闭" title="关闭" data-icon="close"></button></header>
+        <button type="button" class="field-row" id="start-date" aria-haspopup="dialog">开始日期<span></span></button>
+        <label class="field-row">持续天数<span class="duration-field"><input id="duration" aria-label="持续天数" type="number" min="1" step="1" required> 天</span></label>
+        <div class="field-row">结束日期<span id="schedule-end"></span></div>
+        <label class="field-row">显示剩余时间<input type="checkbox" id="duration-visible" class="switch"></label>
+        <footer class="dialog-actions">
+          <button class="button" type="button" id="schedule-cancel">取消</button>
+          <button class="button primary" type="submit">确定</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="appearance" aria-labelledby="appearance-title">
+      <div class="dialog-content">
+        <header class="dialog-header"><h2 id="appearance-title">外观</h2><button type="button" id="appearance-close" class="icon-button" aria-label="关闭" title="关闭" data-icon="close"></button></header>
+        <h3>主题</h3>
+        <div id="themes" class="swatches"></div>
+        <h3>节日装饰</h3>
+        <div id="holidays" class="swatches"></div>
+        <label class="field-row">隐藏已完成任务<input class="switch" id="hide-done" type="checkbox"></label>
+      </div>
+    </dialog>
+
+    <dialog class="dialog confirm-dialog" id="confirm-delete" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+      <div class="dialog-content">
+        <header class="dialog-header">
+          <h2 id="confirm-title">确认删除</h2>
+          <button class="icon-button" id="confirm-close" type="button" aria-label="关闭确认框">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+          </button>
+        </header>
+        <p class="confirm-message" id="confirm-message"></p>
+        <label id="delete-contents" hidden>
+          <input id="delete-children" type="checkbox">
+          同时删除组内所有内容（无法恢复）
+        </label>
+        <p class="form-error" id="delete-error" role="alert" hidden></p>
+        <footer class="dialog-actions">
+          <button class="button button-secondary" id="confirm-cancel" type="button">取消</button>
+          <button class="button button-danger" id="confirm-submit" type="button">删除</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog class="dialog calendar-dialog" id="date-picker" aria-labelledby="calendar-title">
+      <div class="dialog-content">
+        <header class="dialog-header">
+          <h2 id="calendar-title">选择日期</h2>
+          <button class="icon-button" id="calendar-close" type="button" aria-label="关闭日历">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+          </button>
+        </header>
+        <div class="calendar-nav">
+          <button class="icon-button" id="previous-month" type="button" aria-label="上个月" title="上个月">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14.5 6.5L9 12l5.5 5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <h3 id="calendar-month" aria-live="polite"></h3>
+          <button class="icon-button" id="next-month" type="button" aria-label="下个月" title="下个月">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9.5 6.5L15 12l-5.5 5.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+        <div class="calendar-week" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div class="calendar-grid" id="calendar-grid" aria-label="选择日号"></div>
+        <form class="date-jump" id="date-jump" autocomplete="off">
+          <input id="jump-date" type="text" placeholder="年-月-日" aria-label="输入要跳转的日期" required>
+          <button class="button" type="submit">跳转</button>
+          <button class="button" type="button" id="cal-today">今天</button>
+        </form>
+        <form id="deadline-form" hidden autocomplete="off">
+          <div class="field-row">
+            <span id="due-date"></span>
+            <span class="time">
+              <input type="text" aria-label="小时" inputmode="numeric" id="due-hour" maxlength="2" required>:
+              <input type="text" aria-label="分钟" inputmode="numeric" id="due-minute" maxlength="2" required>
+            </span>
+          </div>
+          <label class="field-row">显示剩余时间<input id="due-visible" type="checkbox" class="switch"></label>
+          <fieldset id="reminders">
+            <legend>桌面提醒<span>需保持应用运行</span></legend>
+            <div class="segments">
+              <label><input type="radio" name="before" value="">关闭</label>
+              <label><input type="radio" name="before" value="0">准时</label>
+              <label><input type="radio" name="before" value="15">提前15分</label>
+              <label><input type="radio" name="before" value="30">提前30分</label>
+              <label><input type="radio" name="before" value="60">提前1小时</label>
+            </div>
+          </fieldset>
+          <div id="due-error" class="form-error" role="alert" hidden></div>
+          <footer class="dialog-actions">
+            <button class="text-button" id="clear-due" type="button">清除截止时间</button>
+            <button class="button primary" type="submit">确定</button>
+          </footer>
+        </form>
+      </div>
+    </dialog>
+  </body>
+</html>

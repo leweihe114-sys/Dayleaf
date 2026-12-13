@@ -1,0 +1,14 @@
+.DS_Store
+/参考模版/
+node_modules/
+dist/
+test-results/
+playwright-report/
+.env
+.env.*
+!.env.example
+planner.json
+desktop.json
+*.pem
+*.p12
+*.pfx

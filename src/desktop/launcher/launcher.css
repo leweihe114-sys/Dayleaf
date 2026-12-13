@@ -1,0 +1,78 @@
+:root {
+  color-scheme: light;
+  --orb-bg: linear-gradient(138deg, #ffffffec, #edf5ffc7);
+  --orb-border: #ffffffcf;
+  --orb-ink: #3c5267;
+  --orb-shadow: 0 3px 7px #334c6726, inset 0 1px 1px #fff;
+}
+
+:root[data-theme="mint"] {
+  --orb-bg: linear-gradient(138deg, #fafffbea, #e2f1e9cb);
+  --orb-ink: #164438;
+}
+
+:root[data-theme="warm"] {
+  --orb-bg: linear-gradient(138deg, #fffcf6ea, #f2e8dbce);
+  --orb-ink: #6e442b;
+}
+
+:root[data-theme="forest"] {
+  color-scheme: dark;
+  --orb-bg: linear-gradient(138deg, #233a31e8, #14241edd);
+  --orb-border: #ffffff38;
+  --orb-ink: #e5f5eb;
+  --orb-shadow: 0 3px 7px #040c0960, inset 0 1px 1px #ffffff33;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    color-scheme: dark;
+    --orb-bg: linear-gradient(138deg, #233a31e8, #14241edd);
+    --orb-border: #ffffff38;
+    --orb-ink: #e5f5eb;
+    --orb-shadow: 0 3px 7px #040c0960, inset 0 1px 1px #ffffff33;
+  }
+}
+
+body {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+}
+
+button {
+  display: grid;
+  place-items: center;
+  width: 82vmin;
+  height: 82vmin;
+  padding: 0 3vmin 3vmin 0;
+  border: 1px solid var(--orb-border);
+  border-radius: 50%;
+  color: var(--orb-ink);
+  background: var(--orb-bg);
+  box-shadow: var(--orb-shadow);
+  backdrop-filter: blur(16px);
+  font: italic 52vmin/1 Baskerville, "Times New Roman", serif;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+button[data-digits="2"] { font-size: 46vmin; }
+button[data-digits="3"] { font-size: 38vmin; }
+button[data-digits="4"] { font-size: 31vmin; }
+button[data-digits="5"] { font-size: 24vmin; }
+button[data-digits="6"] { font-size: 18vmin; }
+
+button:hover { transform: scale(1.04); }
+button[aria-expanded="true"] { border-color: color-mix(in srgb, currentColor 30%, transparent); }
+button:active { cursor: grabbing; transform: scale(0.96); }
+button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+}
