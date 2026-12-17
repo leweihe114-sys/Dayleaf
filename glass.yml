@@ -1,0 +1,24 @@
+appId: com.dayperch.glass
+productName: Dayleaf Glass
+artifactName: "Dayleaf-Glass-${version}-${os}-${arch}.${ext}"
+extraMetadata:
+  name: dayleaf-glass
+  productName: Dayleaf Glass
+  main: src/glass/main.cjs
+  version: 0.1.1-glass.1
+files:
+  - src/glass/**/*
+  - src/desktop/layout.cjs
+  - src/desktop/preferences.cjs
+  - src/desktop/reminders.cjs
+  - src/desktop/leaf.png
+directories:
+  output: dist/glass
+publish: null
+icon: build/icon.png
+win:
+  target: zip
+  signExecutable: false
+mac:
+  target: dmg
+  identity: "-"

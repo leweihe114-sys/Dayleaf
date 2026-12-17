@@ -12,7 +12,9 @@
     "start": "electron .",
     "test": "node --test",
     "dist:mac": "electron-builder --mac",
-    "dist:win": "electron-builder --win"
+    "dist:win": "electron-builder --win",
+    "start:glass": "electron src/glass/main.cjs",
+    "dist:glass": "electron-builder --config glass.yml --publish never"
   },
   "devDependencies": {
     "electron": "45.7.0",

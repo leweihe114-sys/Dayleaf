@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>Dayleaf Glass</title>
+    <link rel="stylesheet" href="components.css" />
+    <link rel="stylesheet" href="desktop.css" />
+  </head>
+  <body class="scene dark">
+    <button id="orb"><span id="remaining">0</span></button
+    ><canvas id="snowfall" aria-hidden="true"></canvas>
+    <aside id="peek" hidden class="glass" aria-label="悬浮球今日清单">
+      <div id="shortList"></div>
+      <form id="peekForm">
+        <input
+          id="quickToday"
+          autocomplete="off"
+          aria-label="快速添加到今天"
+          placeholder="添加到今天，回车保存"
+          maxlength="80"
+        /><button id="addToday" aria-label="添加到今天"></button>
+      </form>
+      <div class="bt peekFoot">
+        <div class="row" aria-live="polite">
+          <span id="peekNote"></span><button id="undoPeek" hidden>撤销</button>
+        </div>
+        <button id="jumpToday"></button>
+      </div>
+    </aside>
+    <main class="glass"></main>
+    <dialog class="glass"></dialog>
+    <dialog id="palette" class="glass" aria-label="配色"></dialog>
+    <div id="toast" hidden role="status"></div>
+    <script src="app.js"></script>
+  </body>
+</html>

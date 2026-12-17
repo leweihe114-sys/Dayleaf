@@ -1,0 +1,91 @@
+html,
+body.scene,
+body.scene.dark {
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  height: 100vh;
+  min-height: 0;
+  display: block;
+}
+body.scene::before {
+  display: none;
+}
+body:not([data-role='panel']) main.glass,
+body:not([data-role='ball']) #orb,
+body:not([data-role='peek']) #peek {
+  display: none !important;
+}
+body.scene[data-role='panel'] main.glass {
+  width: calc(100vw - 12px);
+  height: calc(100vh - 20px);
+  min-height: 0;
+  margin: 13px auto 0;
+  overflow: visible;
+}
+body.scene[data-role='panel'] main.wide .head {
+  padding-right: 0;
+}
+main.wide .split {
+  max-height: calc(100vh - 110px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+body.scene[data-role='ball'] #orb {
+  top: 5%;
+  left: 5%;
+  height: 90%;
+  width: 90%;
+  font-size: 21px;
+}
+body.scene[data-role='peek'] #peek {
+  top: 6px;
+  left: 6px;
+  max-height: calc(100vh - 12px);
+  width: calc(100vw - 12px);
+  height: calc(100vh - 12px);
+}
+#shortList {
+  max-height: none;
+  flex: 1;
+}
+.head {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+button,
+input,
+select,
+.tools,
+dialog {
+  -webkit-app-region: no-drag;
+}
+body.coloring #palette {
+  inset: 0;
+  margin: auto;
+  max-height: 96vh;
+}
+body.coloring:has(main.week) {
+  padding-right: 0;
+}
+body.coloring .wide .schedule {
+  visibility: visible;
+}
+#palette::backdrop {
+  background: #09132635;
+}
+body.scene.dark {
+  --base: linear-gradient(145deg, #1e354beb, #102335f1);
+}
+@media (max-height: 680px) {
+  .week .head {
+    padding-bottom: 2px;
+  }
+  .week .strip button {
+    height: 68px;
+  }
+  .week .bar {
+    margin: 4px 0;
+  }
+}
